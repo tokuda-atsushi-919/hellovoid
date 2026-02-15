@@ -25,26 +25,39 @@ Data Sources
 
 Web Behavior Notes
 - Map interaction disabled (fixed view).
-- Heatmap palette is red -> gold (hope/lantern motif).
+- Heatmap is layered (core/halo/mist) to show sublimation and resonance.
+- Core is warm (red -> gold), halo/mist shift to blue.
 - Left panel (Pulse Menu) shows by default; details/controls are toggleable.
 
 Deployment
 - Cloud Run services:
   - Web: `hellovoid`
   - API: `hellovoid-api`
+  - Night Signal: `night-signal`
+  - Night Signal MCP: `night-signal-mcp`
 - Latest URLs:
-  - Web: `https://hellovoid-4omnne6sma-an.a.run.app`
-  - API: `https://hellovoid-api-4omnne6sma-an.a.run.app`
+  - Web: `https://hellovoid-816968362238.asia-northeast1.run.app`
+  - API: `https://hellovoid-api-816968362238.asia-northeast1.run.app`
+  - Night Signal: `https://night-signal-816968362238.asia-northeast1.run.app`
+  - Night Signal MCP: `https://night-signal-mcp-816968362238.asia-northeast1.run.app`
 - Cloud Build:
   - Web:
-    `gcloud builds submit --config cloudbuild.web.yaml --project august-splicer-487123-j2 --substitutions _API_BASE_URL=https://hellovoid-api-4omnne6sma-an.a.run.app .`
+    `gcloud builds submit --config cloudbuild.web.yaml --project august-splicer-487123-j2 --substitutions _API_BASE_URL=https://hellovoid-api-816968362238.asia-northeast1.run.app .`
   - API:
     `gcloud builds submit --config cloudbuild.api.yaml --project august-splicer-487123-j2 .`
+  - Night Signal:
+    `gcloud builds submit --config cloudbuild.night-signal.yaml --project august-splicer-487123-j2 .`
+  - Night Signal MCP:
+    `gcloud builds submit --config cloudbuild.night-signal-mcp.yaml --project august-splicer-487123-j2 .`
 - Deploy:
   - Web:
     `gcloud run deploy hellovoid --image asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/hellovoid-web:latest --region asia-northeast1 --project august-splicer-487123-j2 --platform managed --allow-unauthenticated`
   - API:
     `gcloud run deploy hellovoid-api --image asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/hellovoid-api:latest --region asia-northeast1 --project august-splicer-487123-j2 --platform managed --allow-unauthenticated`
+  - Night Signal:
+    `gcloud run deploy night-signal --image asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/night-signal:latest --region asia-northeast1 --project august-splicer-487123-j2 --platform managed`
+  - Night Signal MCP:
+    `gcloud run deploy night-signal-mcp --image asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/night-signal-mcp:latest --region asia-northeast1 --project august-splicer-487123-j2 --platform managed`
 
 API Environment Variables (key)
 - `GOOGLE_CLOUD_PROJECT`

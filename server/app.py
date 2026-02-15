@@ -37,6 +37,9 @@ NIGHT_SIGNAL_NIGHT_ONLY = os.environ.get("NIGHT_SIGNAL_NIGHT_ONLY", "true").lowe
     "true",
     "yes",
 )
+NIGHT_SEED_MIN_COUNT = int(os.environ.get("NIGHT_SEED_MIN_COUNT", "3"))
+NIGHT_SEED_PAIN_WEIGHT = float(os.environ.get("NIGHT_SEED_PAIN_WEIGHT", "0.7"))
+NIGHT_SEED_MIN_PAIN_SCORE = float(os.environ.get("NIGHT_SEED_MIN_PAIN_SCORE", "0.35"))
 NIGHT_PULSE_ENABLED = os.environ.get("NIGHT_PULSE_ENABLED", "false").lower() in (
     "1",
     "true",
@@ -331,6 +334,40 @@ SEED_REJECT_SUBSTRINGS = {
     "どうぞ",
     "お願い",
     "お願いします",
+}
+SEED_REJECT_PREFIXES = {
+    "ん",
+    "っ",
+    "ゃ",
+    "ゅ",
+    "ょ",
+    "ぁ",
+    "ぃ",
+    "ぅ",
+    "ぇ",
+    "ぉ",
+}
+SEED_REJECT_SUFFIXES = {
+    "ます",
+    "です",
+    "でした",
+    "だった",
+    "だけど",
+    "けど",
+    "ので",
+    "んで",
+    "から",
+    "まで",
+    "より",
+    "とか",
+    "って",
+    "でも",
+    "しか",
+    "だよ",
+    "だね",
+    "だな",
+    "かな",
+    "かも",
 }
 
 PAIN_CATEGORIES = {
@@ -1242,14 +1279,103 @@ def _filter_seed_terms_by_pain_score(terms: list[str]) -> list[str]:
     for term in terms:
         profile = profile_map.get(term)
         pain_score = profile.get("pain_score") if profile else None
+        source = profile.get("source") if profile else None
+        category = profile.get("category") if profile else None
         if pain_score is not None and pain_score >= PAIN_SCORE_THRESHOLD:
-            filtered.append(term)
-            continue
+            if source and source != "heuristic":
+                filtered.append(term)
+                continue
+            if category and category != "unknown":
+                filtered.append(term)
+                continue
         if _contains_pain_hint(term):
             filtered.append(term)
     if filtered:
         return filtered
     return [term for term in terms if _contains_pain_hint(term)]
+
+
+def _is_seed_fragment(term: str) -> bool:
+    if not term:
+        return True
+    for prefix in SEED_REJECT_PREFIXES:
+        if term.startswith(prefix):
+            return True
+    for suffix in SEED_REJECT_SUFFIXES:
+        if term.endswith(suffix):
+            return True
+    return False
+
+
+def _rank_seed_candidates(candidates: list[str], counts: dict[str, int]) -> list[str]:
+    if not candidates:
+        return []
+    profiles = _get_pain_profiles(candidates)
+    profile_map = {profile.get("term"): profile for profile in profiles if profile.get("term")}
+    max_count = max(counts.values()) if counts else 1
+    ranked: list[tuple[float, float, int, str]] = []
+    for term in candidates:
+        count_value = counts.get(term, 0)
+        count_score = count_value / max_count if max_count else 0.0
+        profile = profile_map.get(term)
+        pain_score = profile.get("pain_score") if profile else 0.0
+        source = profile.get("source") if profile else None
+        category = profile.get("category") if profile else None
+        if source == "heuristic" and category == "unknown":
+            pain_score = 0.0
+        if category and category != "unknown":
+            pain_score = min(1.0, pain_score + 0.1)
+        combined = pain_score * NIGHT_SEED_PAIN_WEIGHT + count_score * (1 - NIGHT_SEED_PAIN_WEIGHT)
+        ranked.append((combined, pain_score, count_value, term))
+    if any(item[1] >= NIGHT_SEED_MIN_PAIN_SCORE for item in ranked):
+        ranked = [item for item in ranked if item[1] >= NIGHT_SEED_MIN_PAIN_SCORE]
+    ranked.sort(reverse=True)
+    return [item[3] for item in ranked][:NIGHT_SIGNAL_TOP_LIMIT]
+
+
+def _filter_seed_terms_by_signal(terms: list[dict[str, Any]]) -> list[str]:
+    if not terms:
+        return []
+    ordered = sorted(terms, key=lambda item: item.get("count") or 0, reverse=True)
+    candidates: list[str] = []
+    counts: dict[str, int] = {}
+    for item in ordered:
+        term = item.get("term")
+        if not term:
+            continue
+        term = _fix_mojibake(str(term))
+        if not _is_seed_candidate(term):
+            continue
+        if _is_seed_fragment(term):
+            continue
+        count = item.get("count")
+        try:
+            count_value = int(count) if count is not None else 0
+        except (TypeError, ValueError):
+            count_value = 0
+        counts[term] = max(counts.get(term, 0), count_value)
+        if count_value >= NIGHT_SEED_MIN_COUNT:
+            candidates.append(term)
+    candidates = _dedupe_items(candidates) if candidates else []
+    if not candidates:
+        for item in ordered:
+            term = item.get("term")
+            if not term:
+                continue
+            term = _fix_mojibake(str(term))
+            if not _is_seed_candidate(term):
+                continue
+            if _is_seed_fragment(term):
+                continue
+            count = item.get("count")
+            try:
+                count_value = int(count) if count is not None else 0
+            except (TypeError, ValueError):
+                count_value = 0
+            counts[term] = max(counts.get(term, 0), count_value)
+            candidates.append(term)
+        candidates = _dedupe_items(candidates)
+    return _rank_seed_candidates(candidates, counts)
 
 def _is_pain_candidate(term: str) -> bool:
     if not term or len(term) < 2:
@@ -1323,15 +1449,21 @@ def _is_seed_candidate(term: str) -> bool:
         return False
     if any(stop in term for stop in SEED_REJECT_SUBSTRINGS):
         return False
-    if not any(hint in term for hint in SEED_HINT_KEYWORDS):
-        return False
     if not _is_pain_candidate(term):
         return False
     if re.fullmatch(r"[ぁ-ん]+", term) and len(term) <= 2:
         return False
     if len(term) <= 2 and not re.search(r"[一-龯]", term):
         return False
-    return True
+    if any(hint in term for hint in SEED_HINT_KEYWORDS):
+        return True
+    if re.fullmatch(r"[ぁ-ん]+", term) and len(term) >= 4:
+        return True
+    if re.search(r"[一-龯]", term) and len(term) >= 3:
+        return True
+    if re.search(r"[ァ-ヶー]", term) and len(term) >= 4:
+        return True
+    return False
 
 
 def _load_category_stats_map() -> dict[str, str]:
@@ -4086,19 +4218,15 @@ async def night_seeds() -> NightSeedsResponse:
     cached_at = SEED_CACHE.get("at")
     if cached_at and (now - cached_at).total_seconds() < SEED_CACHE_TTL_SEC:
         seeds = SEED_CACHE.get("seeds", [])
-        filtered = [seed for seed in seeds if _is_seed_candidate(seed)]
-        if filtered:
-            seeds = _filter_seed_terms_by_pain_score(filtered)
-        else:
-            seeds = []
+        seeds = [seed for seed in seeds if _is_seed_candidate(seed)]
         if not seeds:
             return NightSeedsResponse(
                 seeds=[],
                 generated_at=cached_at.isoformat(),
                 source=SEED_CACHE.get("source", "cache"),
-                error=SEED_CACHE.get("error") or "No pain-relevant seeds after filtering.",
+                error=SEED_CACHE.get("error") or "No high-signal seeds after filtering.",
             )
-        labels = _align_display_labels(seeds, [])
+        labels = _align_display_labels(seeds, SEED_CACHE.get("labels") or [])
         SEED_CACHE.update(
             {
                 "seeds": seeds,
@@ -4113,58 +4241,39 @@ async def night_seeds() -> NightSeedsResponse:
             error=SEED_CACHE.get("error"),
         )
 
-    source = "gemini"
+    source = "night-signal-mcp" if NIGHT_SIGNAL_MCP_URL else "none"
     error = None
     mcp_error = None
     seeds: list[str] = []
+    terms_with_counts: list[dict[str, Any]] = []
     if NIGHT_SIGNAL_MCP_URL:
         try:
-            seeds = await _fetch_late_night_seeds_mcp(
+            terms_with_counts = await _fetch_night_signal_terms_mcp_with_counts(
                 NIGHT_SIGNAL_MCP_URL,
                 NIGHT_SIGNAL_WINDOW_MIN,
                 NIGHT_SIGNAL_TOP_LIMIT,
                 NIGHT_SIGNAL_NIGHT_ONLY,
             )
-            if seeds:
-                source = "night-signal-mcp"
+            seeds = _filter_seed_terms_by_signal(terms_with_counts)
         except Exception as exc:  # noqa: BLE001
             mcp_error = str(exc)
 
     if not seeds:
+        error = mcp_error or "No high-signal seeds after filtering."
+        seeds = []
+
+    labels: list[str] = []
+    if seeds:
         try:
-            seeds = _fetch_late_night_seeds_gcp(
+            labels = _fetch_display_labels_gcp(
                 PROJECT_ID,
                 VERTEXAI_LOCATION,
                 VERTEXAI_MODEL,
+                seeds,
             )
-            source = "gemini"
-            error = mcp_error
         except Exception as exc:  # noqa: BLE001
-            seeds = FALLBACK_NIGHT_SEEDS
-            source = "fallback"
-            error = mcp_error or str(exc)
-
-    seeds = _dedupe_items([seed for seed in seeds if seed])
-    filtered_seeds = [seed for seed in seeds if _is_seed_candidate(seed)]
-    if filtered_seeds:
-        pain_filtered = _filter_seed_terms_by_pain_score(filtered_seeds)
-        seeds = pain_filtered
-        if not seeds:
-            error = error or "No pain-relevant seeds after filtering."
-    else:
-        seeds = []
-        error = error or "No pain-relevant seeds after filtering."
-
-    try:
-        labels = _fetch_display_labels_gcp(
-            PROJECT_ID,
-            VERTEXAI_LOCATION,
-            VERTEXAI_MODEL,
-            seeds,
-        )
-    except Exception as exc:  # noqa: BLE001
-        labels = seeds
-        error = error or str(exc)
+            labels = seeds
+            error = error or str(exc)
 
     labels = _align_display_labels(seeds, labels)
     SEED_CACHE.update(

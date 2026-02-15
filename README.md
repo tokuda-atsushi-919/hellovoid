@@ -6,24 +6,24 @@ connecting people to small, concrete actions they can take tonight.
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph Client
-    Web[React + Vite + MapLibre + deck.gl]
+    Web["Web UI<br/>React + Vite + MapLibre + deck.gl"]
   end
 
   subgraph Backend
-    API[FastAPI /api]
-    Seed[Seed Generator]
-    Search[Search Pipeline]
+    API["FastAPI /api"]
+    Seed["Seed Generator"]
+    Search["Search Pipeline"]
   end
 
   subgraph Data
-    MCP[Night Signal MCP]
-    Bluesky[Bluesky Firehose]
-    Gemini[Vertex AI Gemini]
-    Discovery[Discovery Engine]
-    Estat[e-Stat]
-    Policy[Policy Catalog JSON]
+    MCP["Night Signal MCP"]
+    Bluesky["Bluesky Firehose"]
+    Gemini["Vertex AI Gemini"]
+    Discovery["Discovery Engine"]
+    Estat["e-Stat"]
+    Policy["Policy Catalog JSON"]
   end
 
   Web -->|/api/search| API --> Search --> Discovery
@@ -32,6 +32,14 @@ flowchart LR
   API -->|/api/night-seeds| Seed --> MCP --> Bluesky
   Seed -->|fallback| Gemini
   Search --> Gemini
+
+  classDef client fill:#0b1438,stroke:#2f55c6,stroke-width:1.4,color:#e6edff;
+  classDef backend fill:#0b1a47,stroke:#2f55c6,stroke-width:1.4,color:#e6edff;
+  classDef data fill:#0a1f5c,stroke:#2f55c6,stroke-width:1.4,color:#e6edff;
+
+  class Web client;
+  class API,Seed,Search backend;
+  class MCP,Bluesky,Gemini,Discovery,Estat,Policy data;
 ```
 
 ## Components
@@ -40,6 +48,11 @@ flowchart LR
 - API: `server/app.py` (FastAPI)
 - Night Signal: `night_signal/` (Bluesky firehose client + MCP server)
 - Policy catalog: `server/data/policy_catalog.json`
+
+## Visualization
+
+- Heatmap uses layered core/halo/mist to express sublimation (heat -> light -> mist).
+- Contour rings add resonance without spiking intensity.
 
 ## API Endpoints
 
@@ -88,5 +101,12 @@ Cloud Build configs are in the repo root:
 - `cloudbuild.web.yaml`
 - `cloudbuild.night-signal.yaml`
 - `cloudbuild.night-signal-mcp.yaml`
+
+Cloud Run services:
+
+- `hellovoid` (web)
+- `hellovoid-api` (api)
+- `night-signal`
+- `night-signal-mcp`
 
 See `PUBLIC_URL.md` for deployed URLs.
