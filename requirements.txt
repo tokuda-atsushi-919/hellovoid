@@ -1,0 +1,12 @@
+streamlit==1.36.0
+requests==2.32.3
+pandas==2.2.2
+pydeck==0.9.1
+fastapi==0.111.0
+uvicorn==0.40.0
+google-cloud-aiplatform==1.70.0
+google-cloud-discoveryengine==0.11.10
+shapely==2.0.3
+websockets==12.0
+cbor2==5.6.2
+mcp==1.26.0

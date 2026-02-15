@@ -1,0 +1,14 @@
+substitutions:
+  _API_BASE_URL: "https://hellovoid-api-4omnne6sma-an.a.run.app"
+steps:
+  - name: gcr.io/cloud-builders/docker
+    dir: web
+    args:
+      - build
+      - -t
+      - asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/hellovoid-web:latest
+      - --build-arg
+      - VITE_API_BASE_URL=${_API_BASE_URL}
+      - .
+images:
+  - asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/hellovoid-web:latest

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "tokyo-seikatsu-konnkyuu",
+    "name": "東京都 生活困窮者自立支援制度",
+    "scope": "tokyo",
+    "summary": "生活に困りごとがある人の相談・支援につなぐ制度。",
+    "min_score": 3,
+    "keywords": ["生活困窮", "生活費", "家計", "失業", "仕事", "相談", "支援", "福祉", "介護", "離職", "食費", "収入", "困窮"],
+    "url": "https://www.fukushi.metro.tokyo.lg.jp/seikatsu/seikatsukonnkyuu"
+  },
+  {
+    "id": "tokyo-seikatsu-shuro",
+    "name": "東京都 生活困窮者就労訓練事業",
+    "scope": "tokyo",
+    "summary": "働く準備や就労に向けた訓練・支援につなぐ制度。",
+    "keywords": ["就労", "仕事", "再就職", "訓練", "働く", "生活困窮"],
+    "url": "https://www.fukushi.metro.tokyo.lg.jp/seikatsu/seikatsukonnkyuu/seikatsusyuurou"
+  },
+  {
+    "id": "tokyo-sumai-kakuho",
+    "name": "東京都 生活支援付すまい確保事業",
+    "scope": "tokyo",
+    "summary": "住まいの不安に対する支援付きの住居確保制度。",
+    "min_score": 1,
+    "keywords": ["住まい", "住宅", "家賃", "住居", "ホームレス", "生活支援", "家賃高騰", "住む"],
+    "url": "https://www.fukushi.metro.tokyo.lg.jp/kiban/sodan/sumai"
+  },
+  {
+    "id": "tokyo-sumai-kurashi",
+    "name": "東京都 住まいに困っている",
+    "scope": "tokyo",
+    "summary": "住まいや生活・就労に関する相談先の総合案内。",
+    "min_score": 2,
+    "keywords": ["住まい", "住宅", "家賃", "住居", "相談", "生活", "就労"],
+    "url": "https://www.fukushi.metro.tokyo.lg.jp/seikatsu/seikatsu_kyoju_shuro/sumai"
+  },
+  {
+    "id": "tokyo-hitorioya",
+    "name": "東京都 ひとり親家庭支援",
+    "scope": "tokyo",
+    "summary": "ひとり親家庭向けの相談・支援・制度案内。",
+    "min_score": 1,
+    "keywords": ["ひとり親", "シングル", "子育て", "養育", "相談", "支援", "育児"],
+    "url": "https://www.fukushi.metro.tokyo.lg.jp/kodomo/hitorioya_shien/"
+  },
+  {
+    "id": "tokyo-single-ouen",
+    "name": "くらし応援ナビTokyo（シングルママ・パパ）",
+    "scope": "tokyo",
+    "summary": "シングルマザー・ファザー向けの支援情報ポータル。",
+    "min_score": 1,
+    "keywords": ["シングルマザー", "シングルファザー", "ひとり親", "支援", "暮らし", "子育て"],
+    "url": "https://www.single-ouen-navi.metro.tokyo.lg.jp/"
+  },
+  {
+    "id": "tokyo-kokoro-navi",
+    "name": "東京都 こころといのちのほっとナビ",
+    "scope": "tokyo",
+    "summary": "心の不安や悩みの相談先を案内するポータル。",
+    "min_score": 1,
+    "keywords": ["こころ", "メンタル", "不安", "悩み", "相談", "孤独", "孤立", "不眠", "眠れない", "つらい"],
+    "url": "https://www.hokeniryo1.metro.tokyo.lg.jp/kokonavi/"
+  },
+  {
+    "id": "tokyo-josei-seido",
+    "name": "東京都 住宅助成制度一覧",
+    "scope": "tokyo",
+    "summary": "東京都の住宅に関する助成制度の一覧。",
+    "min_score": 1,
+    "keywords": ["住宅", "助成", "補助", "家賃", "住まい", "制度"],
+    "url": "https://www.juutakuseisaku.metro.tokyo.lg.jp/josei_seido/"
+  },
+  {
+    "id": "shinjuku-seikatsu-sodan",
+    "name": "新宿区 生活支援相談窓口",
+    "scope": "ward:shinjuku",
+    "summary": "新宿区の生活支援に関する相談窓口。",
+    "min_score": 1,
+    "keywords": ["新宿", "生活支援", "相談", "生活", "困窮", "区"],
+    "url": "https://www.city.shinjuku.lg.jp/fukushi/fukushi01_002056.html"
+  },
+  {
+    "id": "shibuya-kurashi-sodan",
+    "name": "渋谷区 生活の相談",
+    "scope": "ward:shibuya",
+    "summary": "渋谷区の生活に関する相談窓口。",
+    "min_score": 1,
+    "keywords": ["渋谷", "生活", "相談", "困りごと", "支援", "区"],
+    "url": "https://www.city.shibuya.tokyo.jp/kenko/seikatsu-fukushi/kurashi-sodan/kurashinosoudan.html"
+  },
+  {
+    "id": "setagaya-seikatsu-shien",
+    "name": "世田谷区 生活支援",
+    "scope": "ward:setagaya",
+    "summary": "世田谷区の生活支援に関する案内。",
+    "min_score": 1,
+    "keywords": ["世田谷", "生活支援", "相談", "生活", "困窮", "区"],
+    "url": "https://www.city.setagaya.lg.jp/fukushikenkou/seikatsushien/11554.html"
+  },
+  {
+    "id": "sumida-seikatsu-sodan",
+    "name": "墨田区 生活にお困りの方の相談",
+    "scope": "ward:sumida",
+    "summary": "墨田区の生活相談窓口。",
+    "min_score": 1,
+    "keywords": ["墨田", "生活", "相談", "困窮", "支援", "区"],
+    "url": "https://www.city.sumida.lg.jp/kenko_fukushi/seikatuhukusi/seikatusoudan.html"
+  },
+  {
+    "id": "adachi-seikatsu-fukushi",
+    "name": "足立区 生活福祉",
+    "scope": "ward:adachi",
+    "summary": "足立区の生活福祉に関する案内。",
+    "min_score": 1,
+    "keywords": ["足立", "生活福祉", "相談", "支援", "生活", "区"],
+    "url": "https://www.city.adachi.tokyo.jp/fukushi-kenko/sekatsu/index.html"
+  },
+  {
+    "id": "ota-seikatsu-shien",
+    "name": "大田区 生活支援",
+    "scope": "ward:ota",
+    "summary": "大田区の生活支援に関する案内。",
+    "min_score": 1,
+    "keywords": ["大田", "生活支援", "相談", "生活", "困窮", "区"],
+    "url": "https://www.city.ota.tokyo.jp/seikatsu/fukushi/shien/index.html"
+  }
+]

@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir "mcp[cli]" requests
+
+COPY night_signal/mcp_server.py ./mcp_server.py
+
+ENV PYTHONUNBUFFERED=1
+ENV FASTMCP_HOST=0.0.0.0
+ENV FASTMCP_PORT=8090
+ENV NIGHT_SIGNAL_API_BASE_URL=http://night-signal:8080
+
+EXPOSE 8090
+
+CMD ["python", "mcp_server.py"]

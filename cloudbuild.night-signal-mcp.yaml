@@ -1,0 +1,11 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - night_signal/Dockerfile.mcp
+      - -t
+      - asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/night-signal-mcp:latest
+      - .
+images:
+  - asia-northeast1-docker.pkg.dev/august-splicer-487123-j2/hello-void/night-signal-mcp:latest
